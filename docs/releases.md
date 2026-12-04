@@ -210,8 +210,18 @@ native `--help` smoke checks. The inspector checks each package's control
 record, installed command, permissions, and the embedded binary's commit and platform.
 The macOS `urthctl` archives are cross-compiled, so a `macos-26` (arm64) and a
 `macos-26-intel` (amd64) runner each verify their archive's checksum, run it,
-and run a local HTTP probe with `urthctl run`. Those pull requests also build all four images for both Linux platforms
+and run a local HTTP probe with `urthctl run`. These macOS checks run on tags and
+manual runs only, because they need the stored archives and pull requests store none.
+Pull requests that change packaging also build all four images for both Linux platforms
 with registry push disabled. They do not create releases or update `latest`.
+
+To get snapshot archives from CI, start the workflow manually. The archives stay
+in the workflow run for seven days:
+
+```sh
+gh workflow run release.yml --ref <branch>
+```
+
 The ordinary backend and website workflows remain the PR quality gates.
 
 ## Publication

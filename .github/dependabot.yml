@@ -33,3 +33,9 @@ updates:
         update-types:
           - minor
           - patch
+
+  # Nix builds use the Go toolchain of the locked Nixpkgs.
+  - package-ecosystem: nix
+    directory: /
+    schedule:
+      interval: weekly
