@@ -175,7 +175,7 @@ first. Without the secret the job reports a notice and succeeds.
 
 ## Nonpublishing validation
 
-Use Python 3, patched Go 1.27.1, Node 24, npm and GNU Make. GoReleaser builds
+Use Python 3, patched Go 1.27.4, Node 24, npm and GNU Make. GoReleaser builds
 the binaries and packages; `make release/snapshot` runs the pinned version with
 `go run`. Snaps also need `snapcraft`; without it the snapshot omits them and
 records `"snap": false`. Release CI always builds snaps. The workflow pins the

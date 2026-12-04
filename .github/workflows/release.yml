@@ -27,7 +27,7 @@ permissions:
 
 env:
   # Match the patched compiler used by the image recipes, not an older module floor.
-  RELEASE_GO_VERSION: '1.27.1'
+  RELEASE_GO_VERSION: '1.27.4'
   # GoReleaser builds the binaries, archives, Debian packages and snaps.
   GORELEASER_VERSION: 'v2.18.2'
 
