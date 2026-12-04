@@ -68,7 +68,7 @@
                   ./pkg
                 ];
               };
-              vendorHash = "sha256-cE4B5U2K3yhq+03rQMdxI3VvDZo5BbiR27FpKMNVdcg=";
+              vendorHash = "sha256-Vilc/UUQlAxjeM3UbYLOuoSdqCKX4RC3yCkZsl7ZVIs=";
               subPackages = [ subPackage ];
               env.CGO_ENABLED = 0;
               ldflags = [
