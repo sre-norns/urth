@@ -3,6 +3,8 @@ name: Urth release packaging
 on:
   push:
     tags: ['v*']
+  # A manual run builds a snapshot and keeps its archives. It never publishes.
+  workflow_dispatch:
   pull_request:
     branches: [main]
     paths:
@@ -97,7 +99,7 @@ jobs:
     # Tags cannot build release assets until both exact-tag gates succeed.
     if: >-
       always() && !cancelled() && needs.metadata.result == 'success' &&
-      (github.event_name == 'pull_request' ||
+      (github.event_name != 'push' ||
       (needs.backend.result == 'success' && needs.website.result == 'success'))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -143,10 +145,13 @@ jobs:
           fi
           python3 scripts/check-release.py --output dist/release --smoke
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        # Pull requests inspect the archives but do not store them.
+        if: github.event_name != 'pull_request'
         with:
           name: urth-archives
           path: dist/release/*
           if-no-files-found: error
+          retention-days: 7
 
   # GoReleaser cross-compiles urthctl for macOS on Linux, where nothing can
   # execute it. Run each darwin archive on its own architecture before a tag
@@ -156,7 +161,10 @@ jobs:
   macos:
     name: Run urthctl on macOS ${{ matrix.arch }}
     needs: [archives]
-    if: always() && !cancelled() && needs.archives.result == 'success'
+    # Needs the stored archives, which pull requests do not have.
+    if: >-
+      always() && !cancelled() && github.event_name != 'pull_request' &&
+      needs.archives.result == 'success'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     strategy:
@@ -210,7 +218,7 @@ jobs:
   image-snapshots:
     name: Validate ${{ matrix.image }} without publication
     if: >-
-      always() && !cancelled() && github.event_name == 'pull_request' &&
+      always() && !cancelled() && github.event_name != 'push' &&
       needs.metadata.result == 'success' && needs.archives.result == 'success'
     needs: [metadata, archives]
     runs-on: ubuntu-24.04
@@ -288,6 +296,7 @@ jobs:
         with:
           name: digest-${{ matrix.image }}
           path: image.json
+          retention-days: 7
 
   release:
     name: Record complete release and stable aliases
