@@ -30,10 +30,11 @@ Urth inverts that. **Probes execute on Worker processes you host, inside the net
 segment being tested.** Workers reach out to the API server; nothing reaches in. The
 deployment model is the same as self-hosted CI runners.
 
-[Explore the interactive network diagram](docs/network.html) to compare probes
-from four locations. Switch to **Worker reports** to see outbound connections
-to Urth. Simulate a firewall error, a gateway or service outage, or a blocked
-report. Download the HTML file and open it in a browser.
+[Try the interactive network diagram](https://docs.sre-norns.com/urth/network-diagram/)
+to compare probes from four locations. Switch to **Worker reports** to see
+outbound connections to Urth. Simulate a firewall error, a gateway or service
+outage, or a blocked report. An [offline HTML version](docs/network.html) is
+also available.
 
 That design carries a second benefit. A large organisation is not one network — it's
 dozens, each owned by a different team. Urth models this explicitly:
