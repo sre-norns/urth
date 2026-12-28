@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Network perspectives · Urth</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.5 system-ui,sans-serif;color:#182c36;background:#f9fafb;--muted:#536877;--line:#dbe3e7;--green:#007961}
+body,h1,h2,p{margin:0}
+header{background:white;border-bottom:1px solid var(--line)}
+nav,main{max-width:1480px;margin:auto;padding:0 4%}
+nav,.row,button,a,legend,footer{display:flex;align-items:center;gap:10px}
+nav{height:66px;color:var(--muted);font-size:14px}
+strong{font-size:23px;letter-spacing:-1px;color:#162f39}
+nav span{color:#bbc6ca;font-size:21px;margin:0 6px}
+a{margin-left:auto;color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+h1{margin:20px 0 4px;font-size:clamp(29px,3vw,41px);letter-spacing:-.045em;line-height:1.2}
+p{color:var(--muted)}
+article{display:grid;grid-template-columns:minmax(0,1fr) 354px;gap:20px;margin:14px 0}
+section,aside{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 3px 8px #23394a05}
+section{display:flex;flex-direction:column;background:radial-gradient(#dbe3e8 .8px, transparent 1px) center/18px 18px,#f4f8fa;overflow:hidden}
+.row{justify-content:space-between}
+.toolbar{padding:16px 18px 0;font-size:13px;color:var(--muted)}
+button{cursor:pointer;font:inherit;color:inherit;border:1px solid var(--line);background:white;border-radius:9px;padding:8px 11px;justify-content:center}
+button:hover{border-color:#7996a2}
+.tools{display:flex;gap:6px}
+.tools button{height:34px;min-width:34px;padding:6px}
+#map{width:100%;display:block;flex:1;min-height:0;touch-action:none;cursor:grab;user-select:none}
+#map:active{cursor:grabbing}
+#map [data-id]{cursor:pointer}
+#map [data-id]:hover{filter:brightness(.96)}
+footer{flex-wrap:wrap;justify-content:center;gap:12px 22px;font-size:12px;color:#435968;padding:12px 8px 18px}
+footer span{display:flex;align-items:center;gap:7px}
+i{width:24px;border-top:3px solid #009f80}
+.dash{border-top:3px dashed #7e8f9f}
+.beacon{width:11px;height:11px;border:2px solid white;background:#00ab96;border-radius:50%;box-shadow:0 0 0 2px #55c9bb}
+aside{padding:22px}
+h2{font-size:21px;letter-spacing:-.6px}
+small{font-size:12px;color:var(--muted)}
+code{font:13px monospace}
+.target{margin:10px 0 12px;padding:9px;background:#f4f7f9;border-radius:9px}
+.target small{display:block;margin-bottom:3px}
+#checks button{width:100%;text-align:left;margin:7px 0;padding:8px 11px;font-size:14px;font-weight:600}
+#checks small{display:block;font-weight:400;margin-top:2px}
+#checks button[aria-pressed=true]{border-color:#07a28b;background:#f0fcf9;box-shadow:0 0 0 1px #07a28b}
+#checks b{font-size:12px;background:#daf6e9;color:#00694f;padding:3px 8px;border-radius:20px}
+#checks .fail b{background:#ffe0df;color:#af2933}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+#explain{font-size:14px;min-height:63px;margin:10px 0}
+#checks .missing b{background:#fff0cd;color:#88540c}
+.controls{margin-top:20px;flex-wrap:wrap}
+.views{display:flex;background:#e6edf1;border-radius:11px;padding:4px}
+.views button{background:transparent;border-color:transparent;font-size:14px;font-weight:600}
+.views [aria-pressed=true]{background:white;color:var(--green);box-shadow:0 1px 4px #1f384629}
+select{font:inherit;padding:9px;border:1px solid #bfced6;border-radius:9px;color:inherit;background:white}
+.controls label{font-size:14px;color:var(--muted)}
+#lesson{padding-top:10px;border-top:1px solid var(--line);font-size:14px}
+#lesson p{margin-top:5px}
+[hidden]{display:none}
+@keyframes flow{to{stroke-dashoffset:-48}}
+.running .flow{animation:flow 1.5s linear infinite}
+@media(max-width:1000px){article{grid-template-columns:1fr}#map{flex:auto}#explain{min-height:0}}
+@media(max-width:550px){nav{font-size:12px}nav span{margin:0}nav{gap:6px}.toolbar{font-size:11px;padding:10px}footer{gap:10px;font-size:11px}aside{padding:16px}}
+summary{cursor:pointer;font-weight:600}
+details p{max-width:78ch;margin-top:10px}
+</style>
+</head>
+<body>
+<header><nav>
+<svg width="32" height="34" viewBox="0 0 32 34" fill="#008875" aria-hidden="true">
+<path d="M1 9 16 1 31 9 16 17Z"/><path opacity=".7" d="M1 13 16 21 31 13V18L16 26 1 18Z"/><path d="M1 22 16 30 31 22V26L16 34 1 26Z"/>
+</svg>
+<strong>Urth</strong><span>/</span> Interactive guide
+<a href="https://github.com/sre-norns/urth">GitHub ↗</a>
+</nav></header>
+<main>
+<h1>Network perspectives</h1>
+<p>Workers initiate outbound connections to report results to Urth. Private networks need no inbound ports for monitoring.</p>
+<div class="row controls">
+<div class="views" role="group" aria-label="Traffic to display">
+<button id="probes">Probe paths</button><button id="reports">Worker reports</button>
+</div>
+<label>Simulation
+<select id="scenario">
+<option value="normal">Normal operation</option>
+<option value="leak">Internal firewall error</option>
+<option value="gateway">Gateway outage</option>
+<option value="api">Production API outage</option>
+<option value="upload">Staging report blocked</option>
+</select></label>
+</div>
+<article>
+<section aria-label="Network topology">
+<div class="row toolbar">
+<span>Drag to rotate · Select a zone</span>
+<div class="tools">
+<button id="motion" title="Pause animation" aria-label="Pause animation"></button>
+<button id="out" aria-label="Zoom out">−</button>
+<button id="in" aria-label="Zoom in">+</button>
+<button id="reset" title="Reset view" aria-label="Reset view">↺</button>
+</div></div>
+<svg id="map" viewBox="0 0 900 620" role="img" aria-label="Internet traffic passes through a gateway, firewall and load balancer to the production API. Separate firewalls isolate internal and staging networks."></svg>
+<footer id="paths"><span><i class="beacon"></i>Worker</span><span><i></i>Allowed</span><span><i class="dash"></i>Blocked</span>
+<span><svg width="21" height="14" viewBox="0 0 21 14"><path fill="#e77f45" d="M0 0h10v6H0zm11 0h10v6H11zM0 7h5v6H0zm6 0h9v6H6zm10 0h5v6h-5z"/></svg>Firewall</span><span id="violation" style="display:none"><i style="border-color:#d63046"></i>Failure</span></footer>
+<footer id="uploads" hidden><span><i class="beacon"></i>Worker</span><span><i style="border-color:#396dd7"></i>Outbound HTTPS → Urth API</span><span id="lost" hidden>✕ Report blocked</span></footer>
+</section>
+<aside>
+<h2 id="heading"></h2>
+<div class="target"><small id="protocol"></small><code id="host"></code></div>
+<small>Select a Worker location</small>
+<div id="checks"></div>
+<p id="explain" aria-live="polite"></p>
+<div id="lesson" aria-live="polite"></div>
+</aside>
+</article>
+<details><summary>How do results reach the dashboard?</summary>
+<p>Each Worker opens outbound connections to the job broker and the Urth API.
+It claims a job, runs the probe locally and sends the Result to the API over HTTPS.
+The dashboard reads results from the API. Urth never needs to connect to a Worker.</p>
+<p>Allow outbound access to the broker and API. The reporting view shows only the Result upload.
+Try blocking the staging report after the Worker claims its job. When the run deadline and upload grace period expire,
+Urth marks the running Result as a timeout. The probe outcome remains unknown.</p></details>
+<details><summary>How does Urth check network isolation?</summary>
+<p>Run a Worker in each network. Use Runner labels to select the location for each scheduled Scenario.
+Workers contact the Urth API to report results. The dashboard can stay on the internal network.</p>
+<p>This example compares the same TCP target from each location. A negative assertion requires the connection to fail.
+A successful connection from the developer network violates that rule. A timeout alone cannot prove isolation.
+Compare it with the production probe and check firewall logs. All results here are simulated.</p></details><br>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const map = $('map');
+const zones = [
+  ['Internet','#367cd6','#e2efff',-182,182],
+  ['Internal network','#8054c5','#efe8ff',-182,-182],
+  ['Production','#008873','#d6f5ec',182,-182],
+  ['Staging','#b07916','#fff1cf',182,182]
+];
+let selected = 1, reporting = false, scenario = "normal", angle, tilt, zoom;
+let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Orthographic camera. Project world coordinates onto the SVG plane.
+function point(x,z,y=0){
+  const c=Math.cos(angle), s=Math.sin(angle);
+  // Keep the selected zone visible when zooming in.
+  const focus=Math.max(0,zoom-1);
+  const u=x*zoom-zones[selected][3]*focus, v=z*zoom-zones[selected][4]*focus;
+  return [450+u*c-v*s, 319+(u*s+v*c)*Math.sin(tilt)-zoom*y*Math.cos(tilt)];
+}
+function polygon(points,fill,stroke=fill,width=1){
+  return '<polygon points="'+points.join(' ')+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'" stroke-linejoin="round"/>';
+}
+function box(x,z,y,w,d,h,colors){
+  const corners = height => [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>point(x+a*w/2,z+b*d/2,height));
+  const low=corners(y), high=corners(y+h);
+  return polygon([low[1],low[2],high[2],high[1]],colors[2])+
+    polygon([low[2],low[3],high[3],high[2]],colors[1])+polygon(high,colors[0]);
+}
+const white=['#ffffff','#dae5ee','#a3b7ca'], dark=['#59718a','#30465e','#1c334b'];
+function rack(x,z,n){
+  let html=box(x,z,0,54,46,5,dark);
+  for(let k=0;k<n;k++){
+    const y=k*17+5;
+    html+=box(x,z,y,50,42,15,white)+box(x,z+21,y+3,44,1,9,dark);
+    for(let j=0;j<3;j++)html+=box(x-16+j*6,z+22,y+6,2,1,2,Array(3).fill('#55ffcd'));
+    html+=box(x+11,z+22,y+6,13,1,2,Array(3).fill('#8298ae'));
+  }
+  return html;
+}
+function firewall(x,z,cross=false){
+  let html='';
+  for(let row=0;row<4;row++){
+    let start=-32;
+    for(const w of row%2?[10,22,22,10]:[21,22,21]){
+      const offset=start+w/2;
+      html+=box(x+(cross?offset:0),z+(cross?0:offset),row*11,cross?w-2:14,cross?14:w-2,9,
+        ['#ffcb94','#ed8852','#c75c30']);
+      start+=w;
+    }
+  }
+  return html;
+}
+function local(x,z,y,content){
+  return '<g transform="translate('+point(x,z,y)+') scale('+zoom+')">'+content+'</g>';
+}
+function probe(x,z){
+  return box(x,z,0,37,37,6,dark)+box(x,z,6,32,32,5,white)+local(x,z,11,`
+  <ellipse rx="14" ry="7" fill="#08bda3"/><path d="M0 0V-25" stroke="#007f73" stroke-width="4"/>
+  <g transform="translate(0 -28)" fill="#00a990" stroke="#00ab96">
+  <circle r="21" opacity=".13"/><circle r="14" fill="none" stroke-width="2"/>
+  <circle r="9" stroke="white" stroke-width="3"/></g>`);
+}
+function dashboard(x,z){
+  let html=box(x,z,0,42,26,4,white)+box(x,z,4,10,8,18,dark)+box(x,z,17,83,8,52,dark);
+  html+=box(x,z+5,21,75,1,44,['#fff','#effaff','#bed3ea']);
+  for(let j=0;j<7;j++)html+=box(x-29+9*j,z+6,27,5,1,[10,17,12,23,19,28,24][j],Array(3).fill(j%2?'#8060cc':'#20bba0'));
+  return html;
+}
+function cloud(x,z){
+  return local(x,z,30,`<ellipse cy="31" rx="46" ry="12" fill="#6197cb" opacity=".2"/>
+  <path d="M-34 22a22 22 0 0 1-2-44 31 31 0 0 1 60-4 24 24 0 1 1 7 48Z" fill="#adcbe6" stroke="#6995c2" stroke-width="2"/>
+  <path d="M-29 16a22 22 0 0 1-2-44 31 31 0 0 1 60-4 24 24 0 1 1 7 48Z" fill="white" stroke="#88b3da" stroke-width="2"/>`);
+}
+function route(points,blocked=false,bad=false){
+  const path=points.map(([x,z])=>point(x,z,4)).join(' ');
+  return `<polyline points="${path}" stroke="${bad?'#d63046':blocked?'#758798':'#009f80'}" fill="none" stroke-width="4" stroke-dasharray="${blocked?'8 6':'none'}"/>
+  <polyline class="flow" points="${path}" stroke="white" fill="none" stroke-width="3" stroke-dasharray="3 21"/>`;
+}
+function label(x,z,y,text,color='#30465e',size=14){
+  const [u,v]=point(x,z,y);
+  if(map.clientWidth<550)size=size===19?27:19;
+  return `<text x="${u}" y="${v}" fill="${color}" font-size="${size}" font-weight="650" text-anchor="middle" stroke="#f4f8fa" stroke-width="5" paint-order="stroke">${text}</text>`;
+}
+const workers=[[-132,132],[-120,-182],[266,-172],[182,120]];
+function reportRoute([x,z],i){
+  const missing=scenario==='upload' && i===3;
+  const color=missing?'#d63046':'#396dd7';
+  // The production path skirts the server racks.
+  const bend=i===2?[153,-67]:[x,z];
+  const [u,v]=point(...bend,5), [cx,cy]=point(0,0,5);
+  const a=missing ? 0.54 : 0.56;
+  const tip=[u+(cx-u)*a,v+(cy-v)*a];
+  const path=[point(x,z,5),[u,v],missing?tip:[cx,cy]].join(' ');
+  const rotation=Math.atan2(cy-v,cx-u)*180/Math.PI;
+  return `<g stroke="${color}" fill="none">
+    <polyline points="${path}" stroke-width="4"/>
+    <polyline class="flow" points="${path}" stroke="white" stroke-width="3" stroke-dasharray="4 20"/>
+    <g transform="translate(${tip}) rotate(${missing?0:rotation})">
+    ${missing?'<circle r="13" fill="white"/><path d="M-6 -6L6 6M-6 6L6 -6" stroke-width="4"/>':
+      '<path d="M10 0L-8 -9V9Z" fill="#396dd7"/>'}</g></g>`;
+}
+function draw(){
+  let html='';
+  zones.forEach(([,color,fill,x,z],i)=>{
+    html+=`<g data-id="${i}">`+box(x,z,-17,233,233,16,[fill,'#cbd8e2','#afc1d0'])+
+      polygon([[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>point(x+a*116,z+b*116)),fill,color,i===selected?3:1)+'</g>';
+  });
+  const leak=scenario==='leak', gateway=scenario==='gateway', down=scenario==='api';
+  if(reporting){
+    html+=workers.map(reportRoute).join('');
+    html+=box(0,0,-8,80,80,10,['#d7e8ff','#abc9ef','#7194cc'])+rack(0,0,2);
+    html+=local(0,0,22,'<rect x="-47" y="-14" width="94" height="28" rx="7" fill="#234eab"/><text text-anchor="middle" y="6" font-size="18" font-weight="bold" fill="white">Urth API</text>');
+  }else{
+    html+=route([workers[0],gateway?[-77,77]:[182,-182]],false,gateway||down)+
+      route([workers[1],leak?[182,-182]:[0,-182]],!leak,leak)+
+      route([workers[3],[182,0]],true)+route([workers[2],[182,-182]],false,down);
+  }
+  html+='<g data-id="1">'+dashboard(-220,-164)+probe(...workers[1])+'</g>';
+  if(!reporting)html+=firewall(0,-182)+firewall(182,0,true);
+  html+='<g data-id="0">'+cloud(-226,207)+probe(...workers[0])+'</g>';
+  html+='<g data-id="2">'+rack(155,-220,4)+rack(184,-151,5)+probe(...workers[2])+'</g>';
+  html+='<g data-id="3">'+probe(...workers[3])+rack(155,213,3)+rack(219,210,3)+'</g>';
+  if(!reporting)html+=rack(-77,77,2)+firewall(0,0)+rack(77,-77,2);
+  if(!reporting)html+=label(-77,77,-51,'Gateway')+label(42,-42,-51,'Load balancer');
+  html+=label(-220,-164,-40,'Urth dashboard')+label(182,-182,-81,'Production API');
+  zones.forEach(([name,color,,x,z],i)=>{
+    html+=`<g data-id="${i}">`+label(x,z,i===3?-139:125,name,color,19)+'</g>';
+  });
+  if(!reporting && (down||gateway)){
+    const location=gateway?[-77,77,53]:[184,-151,103];
+    html+=local(...location,'<circle r="14" fill="#d63046" stroke="white" stroke-width="2"/><path d="M-6 -6L6 6M-6 6L6 -6" stroke="white" stroke-width="4"/>');
+  }
+  map.innerHTML=html;
+  map.setAttribute('aria-label', (reporting?
+    'Workers initiate outbound HTTPS connections to the Urth API. ':
+    'Internet traffic passes through a gateway, firewall and load balancer. Firewalls separate internal and staging networks from production. ')+lessons[scenario][2]);
+}
+// Each scenario changes one condition. A failed check can still arrive successfully.
+const lessons={
+  normal:[1,'Expected access','Internet and production probes connect. Internal and staging probes must stay blocked.'],
+  leak:[1,'Isolation check failed','The internal Worker connects to production. The negative assertion fails even though the service responds.'],
+  gateway:[0,'Public access failed','Only the external check fails. Investigate the public path. The probe alone cannot identify the faulty device.'],
+  api:[2,'Both access checks failed','External and production probes both fail. Check the shared service. Failed connections alone cannot confirm isolation.'],
+  upload:[3,'Result timed out','The staging Worker claimed the job. No final report arrived before the deadline and upload grace period expired. The probe outcome is unknown.']
+};
+function outcome(i){
+  if(i===3 && scenario==='upload')return ['No final report','Timeout','missing'];
+  const block=i===1||i===3;
+  const connected=block?i===1&&scenario==='leak':
+    scenario!=='api' && !(i===0&&scenario==='gateway');
+  const fail=connected===block;
+  const observation=connected?'Connected':block?'Blocked':'Unreachable';
+  return [observation+' · '+(block?'Block':'Access')+' required',fail?'× Fail':'✓ Pass',fail?'fail':''];
+}
+function update(){
+  $('probes').setAttribute('aria-pressed',!reporting);
+  $('reports').setAttribute('aria-pressed',reporting);
+  $('paths').hidden=reporting;
+  $('uploads').hidden=!reporting;
+  $('lost').hidden=scenario!=='upload';
+  $('violation').style.display=['leak','api','gateway'].includes(scenario)?'flex':'none';
+  $('heading').textContent=reporting?'Report delivery':'Probe results';
+  $('protocol').textContent=reporting?'Urth API · Outbound HTTPS':'Production API · TCP';
+  $('host').textContent=reporting?'urth.example.com:443':'api.example.com:443';
+  zones.forEach(([name,color],i)=>{
+    let [detail,status,state]=outcome(i);
+    if(reporting && state!=='missing'){
+      detail=state==='fail'?'Failed check reported':'Passing check reported';
+      status='✓ Sent';
+      state='';
+    }
+    const button=$('checks').children[i];
+    button.setAttribute('aria-pressed',selected===i);
+    button.className='row '+state;
+    button.innerHTML=`<span><span class="dot" style="background:${color}"></span>${name}
+    <small>${detail}</small></span><b>${status}</b>`;
+  });
+  const [focus,title,summary]=lessons[scenario];
+  const descriptions=[
+    'The external Worker checks the public route through the gateway and load balancer.',
+    'The internal Worker tests a negative assertion. Developers must have no access to production.',
+    'The production Worker tests the service from inside the zone, bypassing the public gateway.',
+    'The staging Worker checks that the firewall isolates test systems from production.'
+  ];
+  $('explain').textContent=scenario==='upload'&&selected===focus?
+    'The staging Worker cannot upload its result. Check its outbound route to the Urth API.':
+    reporting?'The '+zones[selected][0]+' Worker sends its result to the Urth API. The dashboard reads it there, even when the check fails.':descriptions[selected];
+  $('lesson').innerHTML=`<b>${title}</b><p>${summary}</p>`;
+  draw();
+}
+zones.forEach((_,i)=>{
+  const button=document.createElement('button');
+  button.onclick=()=>{selected=i;update()};
+  $('checks').append(button);
+});
+$('reports').onclick=()=>{reporting=true;update()};
+$('probes').onclick=()=>{reporting=false;update()};
+$('scenario').onchange=e=>{
+  scenario=e.target.value;
+  selected=lessons[scenario][0];
+  if(scenario!=='normal')reporting=scenario==='upload';
+  update();
+};
+function motion(){
+  map.classList.toggle('running',running);
+  $('motion').textContent=running?'Ⅱ':'▶';
+  $('motion').ariaLabel=$('motion').title=(running?'Pause':'Play')+' animation';
+}
+$('motion').onclick=()=>{running=!running;motion()};
+function reset(){
+  angle=Math.PI/4; tilt=.55; zoom=1; draw();
+}
+$('reset').onclick=reset;
+$('in').onclick=()=>{zoom=Math.min(1.6,zoom+.1);draw()};
+$('out').onclick=()=>{zoom=Math.max(.7,zoom-.1);draw()};
+let drag;
+map.onpointerdown=e=>{
+  drag={x:e.clientX,y:e.clientY,angle,tilt,id:e.target.closest('[data-id]')?.dataset.id};
+  map.setPointerCapture(e.pointerId);
+};
+map.onpointermove=e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+  if(Math.hypot(dx,dy)<4)return;
+  drag.id=undefined;
+  angle=Math.max(.42,Math.min(1.15,drag.angle+dx*.004));
+  tilt=Math.max(.42,Math.min(.68,drag.tilt-dy*.003));
+  draw();
+};
+map.onpointerup=()=>{
+  if(drag?.id!==undefined){selected=Number(drag.id);update()}
+  drag=null;
+};
+map.onpointercancel=()=>drag=null;
+reset();motion();update();
+new ResizeObserver(draw).observe(map);
+</script>
+</body>
+</html>

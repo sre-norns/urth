@@ -3,6 +3,13 @@
 This directory holds design documentation that should remain useful independently of a
 particular implementation or release.
 
+## Interactive guide
+
+[Network perspectives](./network.html) compares simulated probes to the same
+production API from the internet, the internal network, production, and staging.
+Switch to **Worker reports** to compare a failed check with a missing report.
+Open the file locally or serve it as static HTML. It needs no build or external assets.
+
 ## Architecture decision records
 
 Architecture decision records (ADRs) explain the context behind a significant decision,
