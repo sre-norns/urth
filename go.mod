@@ -2,13 +2,13 @@ module github.com/sre-norns/urth
 
 go 1.27.1
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
-	github.com/adhocore/gronx v1.20.17
+	github.com/adhocore/gronx v1.20.18
 	github.com/alecthomas/kong v1.17.0
 	github.com/chromedp/cdproto v0.162.7
-	github.com/gin-gonic/gin v1.12.0
+	github.com/gin-gonic/gin v1.13.0
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/google/martian v2.1.0+incompatible
 	github.com/google/uuid v1.6.0
